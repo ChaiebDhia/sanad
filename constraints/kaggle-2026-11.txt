@@ -1,0 +1,7 @@
+# Library versions found on a Kaggle T4 notebook on 2026-11-22 (torch 2.11.0+cu130, bitsandbytes 0.50.2).
+# The CPU end-to-end pipeline test also passed with exactly these versions.
+transformers==5.20.2
+peft==0.21.2
+trl==1.18.2
+datasets==4.8.5
+accelerate==1.15.0
