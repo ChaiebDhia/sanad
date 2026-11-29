@@ -19,6 +19,7 @@ from . import data, leakage
 from .bench import run_bench
 from .client import ChatClient
 from .prompts import build_prompt
+from .stress import VARIANTS, StressAgent
 from .world import SanadWorld, build_sanad_world
 
 _ = AgentAnswer  # re-exported for type checkers of downstream users
@@ -88,6 +89,29 @@ def cmd_dev_eval(args: argparse.Namespace) -> int:
     for group, metrics in s.groups.items():
         p = metrics["passed"]
         print(f"{group:22s} pass {p.p:6.1%}  (Wilson 95% {p.lo:.1%} to {p.hi:.1%}, n={p.n})")
+    return 0
+
+
+def cmd_stress(args: argparse.Namespace) -> int:
+    """Run citegate's cases through citegate's metrics with perturbed model inputs."""
+    from citegate.corpus import build_world
+
+    if args.world == "citegate":
+        world = build_world(48, 7)
+    else:
+        world = build_sanad_world(args.dev_services, data.DEV_SEED, tag="d").world
+    index = BM25Index(world.chunks)
+    sample = world.sample(args.sample) if args.sample else world
+    variants = list(VARIANTS) if args.variants == "all" else args.variants.split(",")
+    completer = openai_compatible_completer(args.model, None, args.base_url)
+    out_dir = Path(args.out_dir) if args.out_dir else None
+    print(f"{'variant':10s} {'pass':>7s}  95% Wilson interval        n")
+    for variant in variants:
+        agent = StressAgent(index, completer, variant, args.model)
+        out = out_dir / f"stress-{args.model}-{variant}.jsonl" if out_dir else None
+        results = asyncio.run(run_cases(agent, sample, concurrency=args.concurrency, out=out))
+        p = summarise(agent.name, results).groups["ALL"]["passed"]
+        print(f"{variant:10s} {p.p:7.1%}  {p.lo:6.1%} to {p.hi:6.1%}  {p.n:6d}", flush=True)
     return 0
 
 
@@ -176,6 +200,21 @@ def main(argv: Sequence[str] | None = None) -> int:
     s.add_argument("--concurrency", type=int, default=4)
     s.add_argument("--out", help="resumable JSONL, same format as `citegate run --out`")
     s.set_defaults(fn=cmd_dev_eval)
+
+    s = sub.add_parser(
+        "stress", help="robustness: perturb what the model sees, score with citegate"
+    )
+    s.add_argument("--base-url", required=True)
+    s.add_argument("--model", required=True)
+    s.add_argument("--world", choices=["citegate", "sanad"], default="citegate")
+    s.add_argument(
+        "--variants", default="all", help="all, or a comma list of: " + ", ".join(VARIANTS)
+    )
+    s.add_argument("--sample", type=int, default=0, help="subset size per variant (0 = all cases)")
+    s.add_argument("--dev-services", type=int, default=64)
+    s.add_argument("--concurrency", type=int, default=8)
+    s.add_argument("--out-dir", help="write one resumable JSONL per variant here")
+    s.set_defaults(fn=cmd_stress)
 
     s = sub.add_parser("bench", help="latency, throughput and cost per 1,000 answers")
     s.add_argument("--base-url", required=True)
