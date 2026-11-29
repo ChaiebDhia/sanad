@@ -115,5 +115,28 @@ def test_train_resume_merge_dpo_serve_and_evaluate_a_tiny_model(tmp_path: Path) 
         assert len(results) == 12
         assert all(getattr(r, "error", None) is None for r in results)
         assert server.requests >= 12
+
+        from sanad.cli import main
+
+        assert (
+            main(
+                [
+                    "stress",
+                    "--base-url",
+                    server.url,
+                    "--model",
+                    "tiny",
+                    "--world",
+                    "sanad",
+                    "--dev-services",
+                    "8",
+                    "--sample",
+                    "6",
+                    "--variants",
+                    "plain,reversed",
+                ]
+            )  # fmt: skip
+            == 0
+        )
     finally:
         server.stop()

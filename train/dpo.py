@@ -19,9 +19,14 @@ def main() -> int:
     ap.add_argument("--config", default="configs/dpo.toml")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--max-steps", type=int, default=-1)
+    ap.add_argument(
+        "--output-dir", help="override [train] output_dir (e.g. keep smoke tests separate)"
+    )
     ap.add_argument("--resume", action="store_true")
     args = ap.parse_args()
     cfg = tomllib.loads(Path(args.config).read_text(encoding="utf-8"))
+    if args.output_dir:
+        cfg["train"]["output_dir"] = args.output_dir
 
     n = validate_dpo(Path(cfg["data"]["train"]))
     print(f"data OK: {n} preference pairs")

@@ -19,9 +19,14 @@ def main() -> int:
     ap.add_argument("--config", default="configs/sft.toml")
     ap.add_argument("--dry-run", action="store_true", help="validate data, do not train")
     ap.add_argument("--max-steps", type=int, default=-1, help="use e.g. 20 for a smoke test")
+    ap.add_argument(
+        "--output-dir", help="override [train] output_dir (e.g. keep smoke tests separate)"
+    )
     ap.add_argument("--resume", action="store_true", help="continue from the latest checkpoint")
     args = ap.parse_args()
     cfg = tomllib.loads(Path(args.config).read_text(encoding="utf-8"))
+    if args.output_dir:
+        cfg["train"]["output_dir"] = args.output_dir
 
     n_train = validate_sft(Path(cfg["data"]["train"]))
     n_dev = validate_sft(Path(cfg["data"]["dev"]))
