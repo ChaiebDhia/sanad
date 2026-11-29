@@ -1,6 +1,8 @@
 # Changelog
 
 ## 0.3.1 (unreleased)
+- **First tuned-model result:** SFT on a Kaggle T4 reaches 100.0% (744/744) on citegate's golden set (base 3.6%) and 86.0% on Sanad's dev world, with caveats recorded in `docs/RESULTS.md`.
+- New `sanad stress` command: citegate's cases and metrics with perturbed model inputs (polite or noisy wording, shouting, reversed passages, 8 passages).
 - Added an end-to-end pipeline test on a tiny random model (`pytest -m e2e`) and a weekly `pipeline-smoke` workflow that runs it against the newest transformers, TRL and PEFT.
 - Training: `precision` option (auto, fp16, bf16, fp32), NaN-loss guard with a clear message, first-step loss logging, smaller and faster evaluation during SFT (`eval_samples`, eval batch size 1), `load_4bit` option, DPO and SFT run on CPU for smoke tests, merge script uses the version-aware dtype helper.
 - Notebook: one GPU, memory-fragmentation setting, optional pin to the tested library versions (`constraints/tested-versions.txt`).

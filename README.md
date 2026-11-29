@@ -21,10 +21,10 @@ Sanad is the **training and serving half** of a two-repo pipeline. It deliberate
 |---|---|
 | Data generation, leakage check against citegate, SFT/DPO builders, validators | Built; 34 tests, plus an end-to-end pipeline test on a tiny model; every training answer is verified by citegate's own metrics |
 | Batching OpenAI-compatible server, serving benchmark, CLI | Built; tested end to end with citegate's real adapter, runner and command line (fake model) |
-| QLoRA SFT / DPO scripts, `HFBackend` (GPU server), Kaggle notebook | Written; **not yet run on a GPU** |
-| **Language-model results** | **None yet.** No model has been trained or evaluated |
+| QLoRA SFT, `HFBackend` (GPU server), Kaggle notebook | **Run on a Kaggle T4.** DPO script written, not yet run on a GPU |
+| **Results** | Base 3.6% -> SFT **100.0%** (744/744, 95% CI 99.5% to 100.0%) on citegate's golden set; 86.0% on Sanad's dev world (152 of the 161 failures are retrieval misses; 99.1% correct where the answer was retrieved). One run, one seed. citegate's set is templated, so a stress test and real documents are the next evidence. Details and caveats: `docs/RESULTS.md` |
 
-Nothing in this repo claims a model result until a run produced it and `docs/RESULTS.md` records the command, seed, hardware and versions.
+Nothing in this repo claims a model result until a run produced it and `docs/RESULTS.md` records the command, seed, hardware and versions. DPO, the stress test and a like-for-like latency comparison are not done yet.
 
 ## No overlap with citegate, by construction
 
@@ -63,6 +63,7 @@ citegate run --agent llm --provider ollama --base-url http://127.0.0.1:8000/v1 -
              --concurrency 8 --out runs/sft.jsonl --html runs/sft.html
 sanad dev-eval --base-url http://127.0.0.1:8000/v1 --model sft --out runs/sft-dev.jsonl
 sanad bench    --base-url http://127.0.0.1:8000/v1 --model sft --price-per-hour 0.40
+sanad stress   --base-url http://127.0.0.1:8000/v1 --model sft --variants all --sample 150   # robustness
 citegate compare runs/base.jsonl runs/sft.jsonl
 ```
 
