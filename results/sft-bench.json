@@ -1,0 +1,16 @@
+{
+ "n_requests": 100,
+ "concurrency": 8,
+ "wall_s": 93.48896173899999,
+ "requests_per_s": 1.0696449948730562,
+ "completion_tokens_per_s": 31.0090084013699,
+ "latency_s": {
+  "p50": 7.906344095999998,
+  "p95": 8.496178907000001,
+  "p99": 8.499522087999992
+ },
+ "prompt_tokens": 46507,
+ "completion_tokens": 2899,
+ "cost_per_1k_answers": {},
+ "caveat": "Self-hosted cost assumes the server is saturated at this concurrency."
+}
